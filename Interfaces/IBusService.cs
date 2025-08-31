@@ -1,0 +1,18 @@
+﻿using FastxWebApi.Models;
+using FastxWebApi.Models.DTOs;
+
+namespace FastxWebApi.Interfaces
+{
+    public interface IBusService
+    {
+        Task<PaginatedResponeDto<BusDTO>> GetAllBuses(PaginationRequestDto paginationRequest);
+        public Task<BusDTO> GetBusById(int id);
+
+        public Task<string> AddBus(BusDTO busDTO);
+
+        public Task<string> UpdateBus(int id, BusDTO busDTO);
+
+        public Task<string> DeleteBus(int id);
+
+    }
+}

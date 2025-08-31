@@ -1,0 +1,181 @@
+﻿using FastxWebApi.Exceptions;
+using FastxWebApi.Filter;
+using FastxWebApi.Interfaces;
+using FastxWebApi.Models;
+using FastxWebApi.Models.DTOs;
+using Microsoft.AspNetCore.Authorization;
+using Microsoft.AspNetCore.Cors;
+using Microsoft.AspNetCore.Http;
+using Microsoft.AspNetCore.Mvc;
+using System.Security.Claims;
+
+namespace FastxWebApi.Controllers
+{
+    [Route("api/[controller]")]
+    [CustomExceptionFilter]
+    [EnableCors("DefaultCORS")]
+    [ApiController]
+    public class BookingsController : ControllerBase
+    {
+        private readonly IBookingService _bookingService;
+        private readonly ILogger<BookingsController> _logger;
+
+        public BookingsController(IBookingService bookingService, ILogger<BookingsController> logger)
+        {
+            _bookingService = bookingService;
+            _logger = logger;
+        }
+
+        [HttpPost("bookTicket")]
+        [Authorize(Roles = "User,Admin")]
+        public async Task<IActionResult> BookTicket(BookingRequestDTO bookingRequestDTO)
+        {
+            try
+            {
+                var result = await _bookingService.BookTicket(bookingRequestDTO);
+                return Ok(result);
+            }
+            catch (NoSuchEntityException ex)
+            {
+                _logger.LogWarning(ex, "Booking failed: RouteId {RouteId} not found.", bookingRequestDTO.RouteId);
+                return NotFound(ex.Message);
+            }
+            catch (DuplicateBookingException ex)
+            {
+                _logger.LogWarning(ex, "Booking failed: {Message}", ex.Message);
+                return BadRequest(ex.Message);
+            }
+            catch (Exception ex)
+            {
+                _logger.LogError(ex, "An unexpected error occurred while booking a ticket.");
+                return BadRequest(ex.Message);
+            }
+        }
+
+        [HttpPost("cancel/{id}")]
+        [Authorize(Roles = "User,Admin")]
+        public async Task<IActionResult> CancelBooking(int id)
+        {
+            try
+            {
+                var result = await _bookingService.CancelBooking(id);
+                return Ok(result);
+            }
+            catch (NoSuchEntityException ex)
+            {
+                _logger.LogWarning(ex, "Cancellation failed for BookingId {id} because it was not found.", id);
+                return NotFound(ex.Message);
+            }
+            catch (Exception ex)
+            {
+                _logger.LogError(ex, "An unexpected error occurred while canceling BookingId {id}.", id);
+                return StatusCode(500, "An error occurred while canceling the booking.");
+            }
+        }
+
+        [HttpPost("cancel-seats")]
+        [Authorize(Roles = "User,Admin")]
+        public async Task<IActionResult> CancelSelectedSeats(CancelSeatsDTO dto)
+        {
+            try
+            {
+                var result = await _bookingService.CancelSelectedSeats(dto);
+                return Ok(result);
+            }
+            catch (NoSuchEntityException ex)
+            {
+                _logger.LogWarning(ex, "Seat cancellation failed: BookingId {BookingId} not found.", dto.BookingId);
+                return NotFound(ex.Message);
+            }
+            catch (Exception ex)
+            {
+                _logger.LogError(ex, "An unexpected error occurred while canceling seats for BookingId {BookingId}.", dto.BookingId);
+                return BadRequest(ex.Message);
+            }
+        }
+
+        [HttpGet("GetAllBookings")]
+        [Authorize(Roles = "Admin,Bus Operator")]
+        public async Task<ActionResult<PaginatedResponeDto<BookingResponseDTO>>> GetAllBookings([FromQuery] PaginationRequestDto paginationRequest)
+        {
+            try
+            {
+                var bookings = await _bookingService.GetAllBookings(paginationRequest);
+                return Ok(bookings);
+            }
+            catch (NoEntriessInCollectionException ex)
+            {
+                _logger.LogWarning(ex, "No bookings found in the collection.");
+                return NotFound(ex.Message);
+            }
+            catch (Exception ex)
+            {
+                _logger.LogError(ex, "An unexpected error occurred while fetching all bookings.");
+                return StatusCode(500, "An error occurred while getting all bookings.");
+            }
+        }
+
+        [HttpGet("GetBookingsByBusId/{busId}")]
+        [Authorize(Roles = "Bus Operator,Admin")]
+        public async Task<ActionResult<PaginatedResponeDto<BookingResponseDTO>>> GetBookingsByBusId(int busId, [FromQuery] PaginationRequestDto paginationRequest)
+        {
+            try
+            {
+                var bookings = await _bookingService.GetBookingsByBusId(busId, paginationRequest);
+                return Ok(bookings);
+            }
+            catch (NoEntriessInCollectionException ex)
+            {
+                _logger.LogWarning(ex, "No bookings found for BusId: {busId}.", busId);
+                return NotFound(ex.Message);
+            }
+            catch (Exception ex)
+            {
+                _logger.LogError(ex, "An unexpected error occurred while getting bookings for BusId: {busId}.", busId);
+                return StatusCode(500, "An error occurred while getting bookings by bus ID.");
+            }
+        }
+
+        [HttpGet("GetBookingsbyuserId/{userId}")]
+        [Authorize(Roles = "User,Admin")]
+        public async Task<ActionResult<PaginatedResponeDto<BookingResponseDTO>>> GetBookingsByUser(int userId, [FromQuery] PaginationRequestDto paginationRequest)
+        {
+            try
+            {
+                var bookings = await _bookingService.GetBookingsByUser(userId, paginationRequest);
+                return Ok(bookings);
+            }
+            catch (NoEntriessInCollectionException ex)
+            {
+                _logger.LogWarning(ex, "No bookings found for UserId: {userId}.", userId);
+                return NotFound(ex.Message);
+            }
+            catch (Exception ex)
+            {
+                _logger.LogError(ex, "An unexpected error occurred while getting bookings for UserId: {userId}.", userId);
+                return StatusCode(500, "An error occurred while getting bookings by user ID.");
+            }
+        }
+
+        [HttpGet("{bookingId}/GetSeatsByBookingId")]
+        [Authorize(Roles = "User,Admin,Bus Operator")] // Note: Changed role as this is also a user-facing method
+        public async Task<ActionResult<IEnumerable<object>>> GetSeatsByBookingId(int bookingId, int userId)
+        {
+            try
+            {
+                var seats = await _bookingService.GetSeatsByBookingId(bookingId, userId);
+                return Ok(seats);
+            }
+            catch (NoEntriessInCollectionException ex)
+            {
+                _logger.LogWarning(ex, "No seats found for BookingId: {bookingId} and UserId: {userId}.", bookingId, userId);
+                return NotFound(ex.Message);
+            }
+            catch (Exception ex)
+            {
+                _logger.LogError(ex, "An unexpected error occurred while fetching seats for BookingId: {bookingId}.", bookingId);
+                return StatusCode(500, "An error occurred while fetching seats.");
+            }
+        }
+    }
+}
