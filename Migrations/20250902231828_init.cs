@@ -110,11 +110,12 @@ namespace FastxWebApi.Migrations
                     BookingId = table.Column<int>(type: "int", nullable: false)
                         .Annotation("SqlServer:Identity", "1, 1"),
                     UserId = table.Column<int>(type: "int", nullable: false),
-                    BookingDate = table.Column<DateTime>(type: "datetime2", nullable: false),
+                    BookingDate = table.Column<DateTime>(type: "datetime2", nullable: false, defaultValueSql: "GETDATE()"),
                     Status = table.Column<string>(type: "nvarchar(max)", nullable: true),
                     RouteId = table.Column<int>(type: "int", nullable: false),
                     NoOfSeats = table.Column<int>(type: "int", nullable: false),
-                    TotalFare = table.Column<decimal>(type: "decimal(18,2)", precision: 18, scale: 2, nullable: false)
+                    TotalFare = table.Column<decimal>(type: "decimal(18,2)", precision: 18, scale: 2, nullable: false),
+                    IsDeleted = table.Column<bool>(type: "bit", nullable: false)
                 },
                 constraints: table =>
                 {
@@ -124,7 +125,7 @@ namespace FastxWebApi.Migrations
                         column: x => x.RouteId,
                         principalTable: "Routes",
                         principalColumn: "RouteId",
-                        onDelete: ReferentialAction.Cascade);
+                        onDelete: ReferentialAction.Restrict);
                     table.ForeignKey(
                         name: "FK_Bookings_Users_UserId",
                         column: x => x.UserId,
@@ -141,8 +142,9 @@ namespace FastxWebApi.Migrations
                         .Annotation("SqlServer:Identity", "1, 1"),
                     SeatNumber = table.Column<string>(type: "nvarchar(max)", nullable: true),
                     RouteId = table.Column<int>(type: "int", nullable: false),
+                    BusId = table.Column<int>(type: "int", nullable: false),
                     Status = table.Column<string>(type: "nvarchar(max)", nullable: false),
-                    BusId = table.Column<int>(type: "int", nullable: true)
+                    IsBooked = table.Column<bool>(type: "bit", nullable: false)
                 },
                 constraints: table =>
                 {
@@ -151,7 +153,8 @@ namespace FastxWebApi.Migrations
                         name: "FK_Seats_Buses_BusId",
                         column: x => x.BusId,
                         principalTable: "Buses",
-                        principalColumn: "BusId");
+                        principalColumn: "BusId",
+                        onDelete: ReferentialAction.Restrict);
                     table.ForeignKey(
                         name: "FK_Seats_Routes_RouteId",
                         column: x => x.RouteId,
@@ -168,8 +171,10 @@ namespace FastxWebApi.Migrations
                         .Annotation("SqlServer:Identity", "1, 1"),
                     Amount = table.Column<decimal>(type: "decimal(18,2)", precision: 18, scale: 2, nullable: false),
                     PaymentStatus = table.Column<string>(type: "nvarchar(max)", nullable: true),
-                    PaymentDate = table.Column<DateTime>(type: "datetime2", nullable: false),
-                    BookingId = table.Column<int>(type: "int", nullable: false)
+                    PaymentDate = table.Column<DateTime>(type: "datetime2", nullable: false, defaultValueSql: "GETDATE()"),
+                    BookingId = table.Column<int>(type: "int", nullable: false),
+                    PaymentMethod = table.Column<string>(type: "nvarchar(max)", nullable: false),
+                    UserId = table.Column<int>(type: "int", nullable: false)
                 },
                 constraints: table =>
                 {
@@ -192,7 +197,8 @@ namespace FastxWebApi.Migrations
                     RefundDate = table.Column<DateTime>(type: "datetime2", nullable: false),
                     BookingId = table.Column<int>(type: "int", nullable: false),
                     ProcessedBy = table.Column<int>(type: "int", nullable: true),
-                    Status = table.Column<string>(type: "nvarchar(max)", nullable: true)
+                    Status = table.Column<string>(type: "nvarchar(max)", nullable: true),
+                    UserId = table.Column<int>(type: "int", nullable: false)
                 },
                 constraints: table =>
                 {
@@ -238,15 +244,6 @@ namespace FastxWebApi.Migrations
                 });
 
             migrationBuilder.InsertData(
-                table: "Buses",
-                columns: new[] { "BusId", "Amenities", "BusName", "BusNumber", "BusOperatorId", "BusType", "IsAvailable", "TotalSeats" },
-                values: new object[,]
-                {
-                    { 1, "Wi-Fi, Water Bottle,TV", "Volvo ", "KA-01-AB-8754", null, "AC Sleeper", false, 40 },
-                    { 2, "Wi-Fi", "BENZ  ", "TN-02-CD-9999", null, "Non-AC", false, 45 }
-                });
-
-            migrationBuilder.InsertData(
                 table: "Roles",
                 columns: new[] { "RoleId", "RoleName" },
                 values: new object[,]
@@ -254,27 +251,6 @@ namespace FastxWebApi.Migrations
                     { 1, "User" },
                     { 2, "Admin" },
                     { 3, "Bus Operator" }
-                });
-
-            migrationBuilder.InsertData(
-                table: "Routes",
-                columns: new[] { "RouteId", "ArrivalTime", "BusId", "DepartureTime", "Destination", "Fare", "Origin" },
-                values: new object[,]
-                {
-                    { 1, new DateTime(2025, 8, 3, 6, 0, 0, 0, DateTimeKind.Unspecified), 1, new DateTime(2025, 8, 2, 22, 0, 0, 0, DateTimeKind.Unspecified), "Coimbatore", 1500.00m, "Bangalore" },
-                    { 2, new DateTime(2025, 8, 3, 7, 30, 0, 0, DateTimeKind.Unspecified), 2, new DateTime(2025, 8, 2, 23, 30, 0, 0, DateTimeKind.Unspecified), "Hyderabad", 800.00m, "Chennai" }
-                });
-
-            migrationBuilder.InsertData(
-                table: "Seats",
-                columns: new[] { "SeatId", "BusId", "RouteId", "SeatNumber", "Status" },
-                values: new object[,]
-                {
-                    { 1, null, 1, "A1", "Available" },
-                    { 2, null, 1, "A2", "Available" },
-                    { 3, null, 1, "B1", "Available" },
-                    { 4, null, 2, "C1", "Available" },
-                    { 5, null, 2, "C2", "Available" }
                 });
 
             migrationBuilder.CreateIndex(
@@ -300,9 +276,7 @@ namespace FastxWebApi.Migrations
             migrationBuilder.CreateIndex(
                 name: "IX_Buses_BusOperatorId",
                 table: "Buses",
-                column: "BusOperatorId",
-                unique: true,
-                filter: "[BusOperatorId] IS NOT NULL");
+                column: "BusOperatorId");
 
             migrationBuilder.CreateIndex(
                 name: "IX_Payments_BookingId",

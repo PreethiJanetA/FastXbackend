@@ -26,39 +26,89 @@ namespace FastxWebApi.Services
             _logger = logger;
         }
 
-        public async Task<string> ApproveRefund(int refundId, int ProcessedByUserId)
+        //public async Task<string> ApproveRefund(int refundId, int ProcessedByUserId)
+        //{
+        //    using var transaction = await _context.Database.BeginTransactionAsync();
+        //    try
+        //    {
+        //        //_logger.LogInformation("Attempting to approve refund with ID: {RefundId} by user: {ProcessedByUserId}", refundId, ProcessedByUserId);
+        //        var refund = await _refundRepository.GetById(refundId);
+        //        if (refund == null)
+        //        {
+        //            //_logger.LogWarning("Refund approval failed: RefundId {RefundId} not found.", refundId);
+        //            throw new NoSuchEntityException($"Refund {refundId} not found.");
+        //        }
+
+        //        if (refund.Status != "Pending")
+        //        {
+        //            //_logger.LogWarning("Refund approval failed: RefundId {RefundId} status is not Pending.", refundId);
+        //            return $"Refund with ID {refundId} cannot be approved. Current status is {refund.Status}.";
+        //        }
+
+        //        refund.Status = "Approved";
+        //        refund.ProcessedBy = ProcessedByUserId;
+        //        refund.RefundDate = DateTime.Now;
+        //        await _refundRepository.Update(refundId, refund);
+
+        //        var booking = await _bookingRepository.GetById(refund.BookingId);
+        //        if (booking != null)
+        //        {
+        //            booking.Status = "Refunded";
+        //            await _bookingRepository.Update(booking.BookingId, booking);
+        //        }
+
+        //        await transaction.CommitAsync();
+        //        //_logger.LogInformation("Refund with ID {RefundId} approved successfully.", refundId);
+        //        return "Refund approved successfully.";
+        //    }
+        //    catch (NoSuchEntityException)
+        //    {
+        //        await transaction.RollbackAsync();
+        //        throw;
+        //    }
+        //    catch (Exception ex)
+        //    {
+        //        await transaction.RollbackAsync();
+        //        _logger.LogError(ex, "An error occurred while approving refund with ID: {RefundId}", refundId);
+        //        throw;
+        //    }
+        //}
+        public async Task<string> ApproveRefund(int refundId, int processedByUserId)
         {
             using var transaction = await _context.Database.BeginTransactionAsync();
             try
             {
-                _logger.LogInformation("Attempting to approve refund with ID: {RefundId} by user: {ProcessedByUserId}", refundId, ProcessedByUserId);
+                // 1. Get the refund
                 var refund = await _refundRepository.GetById(refundId);
                 if (refund == null)
-                {
-                    _logger.LogWarning("Refund approval failed: RefundId {RefundId} not found.", refundId);
-                    throw new NoSuchEntityException();
-                }
+                    throw new NoSuchEntityException($"Refund {refundId} not found.");
 
+                // 2. Only allow approval if status is Pending
                 if (refund.Status != "Pending")
-                {
-                    _logger.LogWarning("Refund approval failed: RefundId {RefundId} status is not Pending.", refundId);
                     return $"Refund with ID {refundId} cannot be approved. Current status is {refund.Status}.";
-                }
 
+                // 3. Update refund fields
                 refund.Status = "Approved";
-                refund.ProcessedBy = ProcessedByUserId;
+                refund.ProcessedBy = processedByUserId;
                 refund.RefundDate = DateTime.Now;
-                await _refundRepository.Update(refundId, refund);
 
+                // 4. Attach and save changes safely
+                _context.Refunds.Attach(refund);
+                _context.Entry(refund).State = EntityState.Modified;
+                await _context.SaveChangesAsync();
+
+                // 5. Update associated booking
                 var booking = await _bookingRepository.GetById(refund.BookingId);
                 if (booking != null)
                 {
                     booking.Status = "Refunded";
-                    await _bookingRepository.Update(booking.BookingId, booking);
+                    _context.Bookings.Attach(booking);
+                    _context.Entry(booking).State = EntityState.Modified;
+                    await _context.SaveChangesAsync();
                 }
 
+                // 6. Commit transaction
                 await transaction.CommitAsync();
-                _logger.LogInformation("Refund with ID {RefundId} approved successfully.", refundId);
                 return "Refund approved successfully.";
             }
             catch (NoSuchEntityException)
@@ -69,8 +119,8 @@ namespace FastxWebApi.Services
             catch (Exception ex)
             {
                 await transaction.RollbackAsync();
-                _logger.LogError(ex, "An error occurred while approving refund with ID: {RefundId}", refundId);
-                throw new Exception("Error approving refund.", ex);
+                _logger.LogError(ex, "Error approving refund ID: {RefundId}", refundId);
+                throw; // Let controller handle and return 500
             }
         }
 

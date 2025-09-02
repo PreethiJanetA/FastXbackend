@@ -152,6 +152,46 @@
         }
       }
     },
+    "/api/Bookings/{id}": {
+      "get": {
+        "tags": [
+          "Bookings"
+        ],
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "integer",
+              "format": "int32"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "text/plain": {
+                "schema": {
+                  "$ref": "#/components/schemas/BookingResponseDTO"
+                }
+              },
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/BookingResponseDTO"
+                }
+              },
+              "text/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/BookingResponseDTO"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/api/Bookings/GetAllBookings": {
       "get": {
         "tags": [
@@ -460,6 +500,53 @@
     },
     "/api/Buses/GetAllBuses": {
       "get": {
+        "tags": [
+          "Buses"
+        ],
+        "parameters": [
+          {
+            "name": "PageNumber",
+            "in": "query",
+            "schema": {
+              "type": "integer",
+              "format": "int32"
+            }
+          },
+          {
+            "name": "PageSize",
+            "in": "query",
+            "schema": {
+              "type": "integer",
+              "format": "int32"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "text/plain": {
+                "schema": {
+                  "$ref": "#/components/schemas/BusDTOPaginatedResponeDto"
+                }
+              },
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/BusDTOPaginatedResponeDto"
+                }
+              },
+              "text/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/BusDTOPaginatedResponeDto"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/Buses": {
+      "options": {
         "tags": [
           "Buses"
         ],
@@ -1531,6 +1618,9 @@
           "totalFare": {
             "type": "number",
             "format": "double"
+          },
+          "isDeleted": {
+            "type": "boolean"
           }
         },
         "additionalProperties": false
@@ -1874,6 +1964,14 @@
           },
           "booking": {
             "$ref": "#/components/schemas/Booking"
+          },
+          "paymentMethod": {
+            "type": "string",
+            "nullable": true
+          },
+          "userId": {
+            "type": "integer",
+            "format": "int32"
           }
         },
         "additionalProperties": false
@@ -1892,6 +1990,10 @@
           "amount": {
             "type": "number",
             "format": "double"
+          },
+          "paymentStatus": {
+            "type": "string",
+            "nullable": true
           },
           "paymentMethod": {
             "type": "string",
@@ -1922,6 +2024,10 @@
           "amount": {
             "type": "number",
             "format": "double"
+          },
+          "paymentStatus": {
+            "type": "string",
+            "nullable": true
           },
           "paymentMethod": {
             "type": "string",
@@ -1997,6 +2103,10 @@
           "status": {
             "type": "string",
             "nullable": true
+          },
+          "userId": {
+            "type": "integer",
+            "format": "int32"
           }
         },
         "additionalProperties": false
@@ -2017,6 +2127,10 @@
             "format": "date-time",
             "nullable": true
           },
+          "refundAmount": {
+            "type": "number",
+            "format": "double"
+          },
           "status": {
             "type": "string",
             "nullable": true
@@ -2025,9 +2139,6 @@
             "type": "integer",
             "format": "int32",
             "nullable": true
-          },
-          "processedByUser": {
-            "$ref": "#/components/schemas/UserDTO"
           }
         },
         "additionalProperties": false
@@ -2089,6 +2200,10 @@
             "type": "string",
             "nullable": true
           },
+          "busId": {
+            "type": "integer",
+            "format": "int32"
+          },
           "roleId": {
             "type": "integer",
             "format": "int32"
@@ -2124,7 +2239,7 @@
             "type": "integer",
             "format": "int32"
           },
-          "orgin": {
+          "origin": {
             "type": "string",
             "nullable": true
           },
@@ -2151,6 +2266,22 @@
           "busId": {
             "type": "integer",
             "format": "int32"
+          },
+          "busName": {
+            "type": "string",
+            "nullable": true
+          },
+          "busType": {
+            "type": "string",
+            "nullable": true
+          },
+          "totalSeats": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "amenities": {
+            "type": "string",
+            "nullable": true
           }
         },
         "additionalProperties": false
@@ -2203,6 +2334,13 @@
           "route": {
             "$ref": "#/components/schemas/BusRoute"
           },
+          "busId": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "bus": {
+            "$ref": "#/components/schemas/Bus"
+          },
           "status": {
             "type": "string",
             "nullable": true
@@ -2213,6 +2351,9 @@
               "$ref": "#/components/schemas/BookingSeat"
             },
             "nullable": true
+          },
+          "isBooked": {
+            "type": "boolean"
           }
         },
         "additionalProperties": false
@@ -2280,6 +2421,18 @@
             "type": "string",
             "nullable": true
           },
+          "gender": {
+            "type": "string",
+            "nullable": true
+          },
+          "contactNumber": {
+            "type": "string",
+            "nullable": true
+          },
+          "address": {
+            "type": "string",
+            "nullable": true
+          },
           "roleId": {
             "type": "integer",
             "format": "int32"
@@ -2337,7 +2490,11 @@
             "nullable": true
           },
           "bus": {
-            "$ref": "#/components/schemas/Bus"
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/Bus"
+            },
+            "nullable": true
           },
           "createdAt": {
             "type": "string",
@@ -2372,6 +2529,18 @@
             "nullable": true
           },
           "email": {
+            "type": "string",
+            "nullable": true
+          },
+          "gender": {
+            "type": "string",
+            "nullable": true
+          },
+          "contactNumber": {
+            "type": "string",
+            "nullable": true
+          },
+          "address": {
             "type": "string",
             "nullable": true
           },

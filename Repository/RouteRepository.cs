@@ -74,6 +74,7 @@ namespace FastxWebApi.Repository
         public async Task<IEnumerable<BusRoute>> SearchRoutes(string origin, string destination, DateTime travelDate)
         {
             return await _context.Routes
+                .Include(r => r.Bus)
                 .Where(r => r.Origin == origin && r.Destination == destination && r.DepartureTime.Date == travelDate.Date)
                 .ToListAsync();
         }

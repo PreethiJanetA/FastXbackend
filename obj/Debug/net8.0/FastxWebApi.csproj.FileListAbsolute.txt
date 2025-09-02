@@ -180,3 +180,4 @@ C:\Users\preet\Source\Repos\web\FastxWebApi\obj\Debug\net8.0\refint\FastxWebApi.
 C:\Users\preet\Source\Repos\web\FastxWebApi\obj\Debug\net8.0\FastxWebApi.pdb
 C:\Users\preet\Source\Repos\web\FastxWebApi\obj\Debug\net8.0\FastxWebApi.genruntimeconfig.cache
 C:\Users\preet\Source\Repos\web\FastxWebApi\obj\Debug\net8.0\ref\FastxWebApi.dll
+C:\Users\preet\Source\Repos\web\FastxWebApi\obj\Debug\net8.0\FastxWebApi.sourcelink.json

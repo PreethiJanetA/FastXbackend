@@ -13,7 +13,7 @@
         public int RoleId { get; set; }
         public Role? Role { get; set; }
         public int? BusId { get; set; }
-        public Bus? Bus { get; set; }
+        public ICollection<Bus>? Bus { get; set; }
         public DateTime CreatedAt { get; set; } = DateTime.Now;
         public ICollection<Booking>? Bookings { get; set; }
         public ICollection<Refund>? ProcessedRefunds { get; set; }

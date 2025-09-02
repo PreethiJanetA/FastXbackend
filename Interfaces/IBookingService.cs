@@ -13,7 +13,7 @@ namespace FastxWebApi.Interfaces
         public Task<string> CancelBooking(int id);
 
         public Task<string> CancelSelectedSeats(CancelSeatsDTO dto);
-
+        public Task<BookingResponseDTO> GetBookingById(int id);
         public Task<IEnumerable<object>> GetSeatsByBookingId(int BookingId, int UserId);
 
         public Task<PaginatedResponeDto<BookingResponseDTO>> GetAllBookings(PaginationRequestDto paginationRequest);

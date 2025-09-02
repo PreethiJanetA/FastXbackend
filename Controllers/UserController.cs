@@ -40,7 +40,7 @@ namespace FastxWebApi.Controllers
         }
 
         [HttpPut("update")]
-        [Authorize (Roles ="User")]
+        [Authorize (Roles ="User,Admin,Bus Operator")]
         public async Task<IActionResult> UpdateUserProfile(UpdateUserDTO dto)
         {
             try
@@ -82,7 +82,7 @@ namespace FastxWebApi.Controllers
         }
 
         [HttpGet("{id}")]
-        [Authorize(Roles = "Admin,User")]
+        [Authorize(Roles = "Admin,User,Bus Operator")]
         public async Task<ActionResult<UserDTO>> GetUserById(int id)
         {
             try

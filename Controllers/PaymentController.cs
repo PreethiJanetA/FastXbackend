@@ -88,7 +88,7 @@ namespace FastxWebApi.Controllers
         }
 
         [HttpGet("GetPaymentsByUserId/{userId}")]
-        [Authorize(Roles = "User")]
+        [Authorize(Roles = "User,Admin,Bus Operator")]
         public async Task<ActionResult<PaginatedResponeDto<PaymentDisplayDTO>>> GetPaymentsByUserId(int userId, [FromQuery] PaginationRequestDto paginationRequest)
         {
             try

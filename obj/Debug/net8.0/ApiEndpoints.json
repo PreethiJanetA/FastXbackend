@@ -64,6 +64,32 @@
   },
   {
     "ContainingType": "FastxWebApi.Controllers.BookingsController",
+    "Method": "GetBookingById",
+    "RelativePath": "api/Bookings/{id}",
+    "HttpMethod": "GET",
+    "IsController": true,
+    "Order": 0,
+    "Parameters": [
+      {
+        "Name": "id",
+        "Type": "System.Int32",
+        "IsRequired": true
+      }
+    ],
+    "ReturnTypes": [
+      {
+        "Type": "FastxWebApi.Models.DTOs.BookingResponseDTO",
+        "MediaTypes": [
+          "text/plain",
+          "application/json",
+          "text/json"
+        ],
+        "StatusCode": 200
+      }
+    ]
+  },
+  {
+    "ContainingType": "FastxWebApi.Controllers.BookingsController",
     "Method": "BookTicket",
     "RelativePath": "api/Bookings/bookTicket",
     "HttpMethod": "POST",
@@ -204,6 +230,37 @@
     "ReturnTypes": [
       {
         "Type": "FastxWebApi.Models.DTOs.PaginatedResponeDto\u00601[[FastxWebApi.Models.DTOs.BookingResponseDTO, FastxWebApi, Version=1.0.0.0, Culture=neutral, PublicKeyToken=null]]",
+        "MediaTypes": [
+          "text/plain",
+          "application/json",
+          "text/json"
+        ],
+        "StatusCode": 200
+      }
+    ]
+  },
+  {
+    "ContainingType": "FastxWebApi.Controllers.BusesController",
+    "Method": "GetAllBuses",
+    "RelativePath": "api/Buses",
+    "HttpMethod": "OPTIONS",
+    "IsController": true,
+    "Order": 0,
+    "Parameters": [
+      {
+        "Name": "PageNumber",
+        "Type": "System.Int32",
+        "IsRequired": false
+      },
+      {
+        "Name": "PageSize",
+        "Type": "System.Int32",
+        "IsRequired": false
+      }
+    ],
+    "ReturnTypes": [
+      {
+        "Type": "FastxWebApi.Models.DTOs.PaginatedResponeDto\u00601[[FastxWebApi.Models.DTOs.BusDTO, FastxWebApi, Version=1.0.0.0, Culture=neutral, PublicKeyToken=null]]",
         "MediaTypes": [
           "text/plain",
           "application/json",

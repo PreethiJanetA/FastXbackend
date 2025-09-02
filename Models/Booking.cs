@@ -14,6 +14,7 @@
         public ICollection<BookingSeat>? BookingSeats { get; set; }
         public int NoOfSeats { get; set; }
         public decimal TotalFare { get; set; }
+        public bool IsDeleted { get;set; }
     }
 
 }

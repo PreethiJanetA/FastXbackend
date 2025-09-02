@@ -24,7 +24,7 @@ namespace FastxWebApi.Controllers
         }
 
         [HttpPost]
-        [Authorize(Roles = "Admin")]
+        [Authorize(Roles = "Admin,Bus Operator")]
         public async Task<IActionResult> AddNewRoute([FromBody] BusRoute busRoute)
         {
             try
@@ -45,7 +45,7 @@ namespace FastxWebApi.Controllers
         }
 
         [HttpPut("{routeId}")]
-        [Authorize(Roles = "Admin")]
+        [Authorize(Roles = "Admin,Bus Operator")]
         public async Task<IActionResult> UpdateRoute([FromRoute] int routeId, [FromBody] RouteDTO busRouteDTO)
         {
             try
@@ -66,7 +66,7 @@ namespace FastxWebApi.Controllers
         }
 
         [HttpDelete("{routeId}")]
-        [Authorize(Roles = "Admin")]
+        [Authorize(Roles = "Admin,Bus Operator")]
         public async Task<IActionResult> DeleteRoute([FromRoute] int routeId)
         {
             try
@@ -88,7 +88,7 @@ namespace FastxWebApi.Controllers
 
         // Corrected method signature to use pagination
         [HttpGet]
-        [Authorize(Roles = "Admin")]
+        [Authorize(Roles = "Admin,Bus Operator ,User")]
         public async Task<ActionResult<PaginatedResponeDto<RouteDTO>>> GetAllRoutes([FromQuery] PaginationRequestDto paginationRequest)
         {
             try
@@ -152,7 +152,7 @@ namespace FastxWebApi.Controllers
         }
 
         [HttpGet("Bus/{busId}")]
-        [Authorize(Roles = "Admin")]
+        [Authorize(Roles = "Admin,Bus Operator")]
         public async Task<ActionResult<IEnumerable<RouteDTO>>> GetRoutesByBusId([FromRoute] int busId)
         {
             try

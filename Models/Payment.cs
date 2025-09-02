@@ -8,5 +8,7 @@
         public DateTime PaymentDate { get; set; } = DateTime.Now;
         public int BookingId { get; set; }
         public Booking? Booking { get; set; }
+        public string PaymentMethod { get; set; }=String.Empty;
+        public int UserId { get; set; }
     }
 }

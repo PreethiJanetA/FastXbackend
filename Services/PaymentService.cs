@@ -131,7 +131,7 @@ namespace FastxWebApi.Services
                     throw new NoSuchEntityException();
                 }
 
-                if (booking.Status == "Completed")
+                if (booking.Status == "Booked")
                 {
                     _logger.LogWarning("Payment already processed for BookingId: {BookingId}.", paymentDTO.BookingId);
                     return "Payment already processed for this booking.";
@@ -139,6 +139,7 @@ namespace FastxWebApi.Services
 
                 var payment = _mapper.Map<Payment>(paymentDTO);
                 booking.Status = "Completed";
+                payment.PaymentStatus = "Completed";
                 await _bookingRepository.Update(booking.BookingId, booking);
                 var addedPayment = await _paymentRepository.Add(payment);
 

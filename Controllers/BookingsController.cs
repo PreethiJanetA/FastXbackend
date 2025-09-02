@@ -53,7 +53,7 @@ namespace FastxWebApi.Controllers
         }
 
         [HttpPost("cancel/{id}")]
-        [Authorize(Roles = "User,Admin")]
+        [Authorize(Roles = "User,Admin,Bus Operator")]
         public async Task<IActionResult> CancelBooking(int id)
         {
             try
@@ -91,6 +91,26 @@ namespace FastxWebApi.Controllers
             {
                 _logger.LogError(ex, "An unexpected error occurred while canceling seats for BookingId {BookingId}.", dto.BookingId);
                 return BadRequest(ex.Message);
+            }
+        }
+        [HttpGet("{id}")]
+        [Authorize(Roles = "Admin,Bus Operator,User")]
+        public async Task<ActionResult<BookingResponseDTO>> GetBookingById(int id)
+        {
+            try
+            {
+                var booking = await _bookingService.GetBookingById(id);
+                return Ok(booking);
+            }
+            catch (NoSuchEntityException ex)
+            {
+                _logger.LogWarning(ex, "Booking with ID {id} not found.", id);
+                return NotFound(ex.Message);
+            }
+            catch (Exception ex)
+            {
+                _logger.LogError(ex, "An unexpected error occurred while getting BookingId {id}.", id);
+                return StatusCode(500, "An error occurred while getting the booking.");
             }
         }
 

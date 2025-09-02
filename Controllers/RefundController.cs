@@ -25,7 +25,7 @@ namespace FastxWebApi.Controllers
         }
 
         [HttpPut("approve/{refundId}")]
-        [Authorize(Roles = "Admin")]
+        [Authorize(Roles = "Admin,Bus Operator")]
         public async Task<IActionResult> ApproveRefund(int refundId)
         {
             try
@@ -47,7 +47,7 @@ namespace FastxWebApi.Controllers
         }
 
         [HttpGet]
-        [Authorize(Roles = "Admin")]
+        [Authorize(Roles = "Admin,Bus Operator")]
         public async Task<ActionResult<PaginatedResponeDto<RefundDTO>>> GetAllRefunds([FromQuery] PaginationRequestDto paginationRequest)
         {
             try
@@ -68,7 +68,7 @@ namespace FastxWebApi.Controllers
         }
 
         [HttpGet("GetpendingRefunds")]
-        [Authorize(Roles = "Admin")]
+        [Authorize(Roles = "Admin,Bus Operator")]
         public async Task<ActionResult<PaginatedResponeDto<RefundDTO>>> GetPendingRefunds([FromQuery] PaginationRequestDto paginationRequest)
         {
             try
@@ -89,7 +89,7 @@ namespace FastxWebApi.Controllers
         }
 
         [HttpGet("GetRefundBybookingId/{bookingId}")]
-        [Authorize(Roles = "Admin")]
+        [Authorize(Roles = "Admin,User,Bus Operator")]
         public async Task<ActionResult<RefundDTO>> GetRefundByBookingId(int bookingId)
         {
             try
@@ -110,7 +110,7 @@ namespace FastxWebApi.Controllers
         }
 
         [HttpGet("GetRefundsByUserId/{userId}")]
-        [Authorize(Roles = "Admin,User")]
+        [Authorize(Roles = "Admin,User,Bus Operator")]
         public async Task<ActionResult<PaginatedResponeDto<RefundDTO>>> GetRefundsByUserId(int userId, [FromQuery] PaginationRequestDto paginationRequest)
         {
             try

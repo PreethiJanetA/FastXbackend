@@ -119,7 +119,19 @@ namespace FastxWebApi.Services
             }
         }
 
+        public async Task<BookingResponseDTO> GetBookingById(int id)
+        {
+            _logger.LogInformation("Fetching booking by ID: {id}", id);
+            var booking = await _bookingRepository.GetById(id);
 
+            if (booking == null)
+            {
+                _logger.LogWarning("Booking with ID {id} not found.", id);
+                throw new NoSuchEntityException($"Booking with ID {id} not found.");
+            }
+
+            return _mapper.Map<BookingResponseDTO>(booking);
+        }
         public async Task<string> CancelBooking(int id)
         {
             using var transaction = await _context.Database.BeginTransactionAsync();

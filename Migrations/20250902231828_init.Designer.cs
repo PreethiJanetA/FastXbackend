@@ -12,7 +12,7 @@ using Microsoft.EntityFrameworkCore.Storage.ValueConversion;
 namespace FastxWebApi.Migrations
 {
     [DbContext(typeof(ApplicationDbContext))]
-    [Migration("20250828070537_init")]
+    [Migration("20250902231828_init")]
     partial class init
     {
         /// <inheritdoc />
@@ -34,7 +34,12 @@ namespace FastxWebApi.Migrations
                     SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("BookingId"));
 
                     b.Property<DateTime>("BookingDate")
-                        .HasColumnType("datetime2");
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("datetime2")
+                        .HasDefaultValueSql("GETDATE()");
+
+                    b.Property<bool>("IsDeleted")
+                        .HasColumnType("bit");
 
                     b.Property<int>("NoOfSeats")
                         .HasColumnType("int");
@@ -81,7 +86,7 @@ namespace FastxWebApi.Migrations
 
                     b.HasIndex("SeatId");
 
-                    b.ToTable("BookingsSeats");
+                    b.ToTable("BookingsSeats", (string)null);
                 });
 
             modelBuilder.Entity("FastxWebApi.Models.Bus", b =>
@@ -115,33 +120,9 @@ namespace FastxWebApi.Migrations
 
                     b.HasKey("BusId");
 
-                    b.HasIndex("BusOperatorId")
-                        .IsUnique()
-                        .HasFilter("[BusOperatorId] IS NOT NULL");
+                    b.HasIndex("BusOperatorId");
 
-                    b.ToTable("Buses");
-
-                    b.HasData(
-                        new
-                        {
-                            BusId = 1,
-                            Amenities = "Wi-Fi, Water Bottle,TV",
-                            BusName = "Volvo ",
-                            BusNumber = "KA-01-AB-8754",
-                            BusType = "AC Sleeper",
-                            IsAvailable = false,
-                            TotalSeats = 40
-                        },
-                        new
-                        {
-                            BusId = 2,
-                            Amenities = "Wi-Fi",
-                            BusName = "BENZ  ",
-                            BusNumber = "TN-02-CD-9999",
-                            BusType = "Non-AC",
-                            IsAvailable = false,
-                            TotalSeats = 45
-                        });
+                    b.ToTable("Buses", (string)null);
                 });
 
             modelBuilder.Entity("FastxWebApi.Models.BusRoute", b =>
@@ -176,28 +157,6 @@ namespace FastxWebApi.Migrations
                     b.HasIndex("BusId");
 
                     b.ToTable("Routes");
-
-                    b.HasData(
-                        new
-                        {
-                            RouteId = 1,
-                            ArrivalTime = new DateTime(2025, 8, 3, 6, 0, 0, 0, DateTimeKind.Unspecified),
-                            BusId = 1,
-                            DepartureTime = new DateTime(2025, 8, 2, 22, 0, 0, 0, DateTimeKind.Unspecified),
-                            Destination = "Coimbatore",
-                            Fare = 1500.00m,
-                            Origin = "Bangalore"
-                        },
-                        new
-                        {
-                            RouteId = 2,
-                            ArrivalTime = new DateTime(2025, 8, 3, 7, 30, 0, 0, DateTimeKind.Unspecified),
-                            BusId = 2,
-                            DepartureTime = new DateTime(2025, 8, 2, 23, 30, 0, 0, DateTimeKind.Unspecified),
-                            Destination = "Hyderabad",
-                            Fare = 800.00m,
-                            Origin = "Chennai"
-                        });
                 });
 
             modelBuilder.Entity("FastxWebApi.Models.Payment", b =>
@@ -216,10 +175,19 @@ namespace FastxWebApi.Migrations
                         .HasColumnType("int");
 
                     b.Property<DateTime>("PaymentDate")
-                        .HasColumnType("datetime2");
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("datetime2")
+                        .HasDefaultValueSql("GETDATE()");
+
+                    b.Property<string>("PaymentMethod")
+                        .IsRequired()
+                        .HasColumnType("nvarchar(max)");
 
                     b.Property<string>("PaymentStatus")
                         .HasColumnType("nvarchar(max)");
+
+                    b.Property<int>("UserId")
+                        .HasColumnType("int");
 
                     b.HasKey("PaymentId");
 
@@ -252,6 +220,9 @@ namespace FastxWebApi.Migrations
 
                     b.Property<string>("Status")
                         .HasColumnType("nvarchar(max)");
+
+                    b.Property<int>("UserId")
+                        .HasColumnType("int");
 
                     b.HasKey("RefundId");
 
@@ -304,8 +275,11 @@ namespace FastxWebApi.Migrations
 
                     SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("SeatId"));
 
-                    b.Property<int?>("BusId")
+                    b.Property<int>("BusId")
                         .HasColumnType("int");
+
+                    b.Property<bool>("IsBooked")
+                        .HasColumnType("bit");
 
                     b.Property<int>("RouteId")
                         .HasColumnType("int");
@@ -324,43 +298,6 @@ namespace FastxWebApi.Migrations
                     b.HasIndex("RouteId");
 
                     b.ToTable("Seats");
-
-                    b.HasData(
-                        new
-                        {
-                            SeatId = 1,
-                            RouteId = 1,
-                            SeatNumber = "A1",
-                            Status = "Available"
-                        },
-                        new
-                        {
-                            SeatId = 2,
-                            RouteId = 1,
-                            SeatNumber = "A2",
-                            Status = "Available"
-                        },
-                        new
-                        {
-                            SeatId = 3,
-                            RouteId = 1,
-                            SeatNumber = "B1",
-                            Status = "Available"
-                        },
-                        new
-                        {
-                            SeatId = 4,
-                            RouteId = 2,
-                            SeatNumber = "C1",
-                            Status = "Available"
-                        },
-                        new
-                        {
-                            SeatId = 5,
-                            RouteId = 2,
-                            SeatNumber = "C2",
-                            Status = "Available"
-                        });
                 });
 
             modelBuilder.Entity("FastxWebApi.Models.User", b =>
@@ -413,7 +350,7 @@ namespace FastxWebApi.Migrations
                     b.HasOne("FastxWebApi.Models.BusRoute", "Route")
                         .WithMany("Bookings")
                         .HasForeignKey("RouteId")
-                        .OnDelete(DeleteBehavior.Cascade)
+                        .OnDelete(DeleteBehavior.Restrict)
                         .IsRequired();
 
                     b.HasOne("FastxWebApi.Models.User", "User")
@@ -449,8 +386,8 @@ namespace FastxWebApi.Migrations
             modelBuilder.Entity("FastxWebApi.Models.Bus", b =>
                 {
                     b.HasOne("FastxWebApi.Models.User", "BusOperator")
-                        .WithOne("Bus")
-                        .HasForeignKey("FastxWebApi.Models.Bus", "BusOperatorId")
+                        .WithMany("Bus")
+                        .HasForeignKey("BusOperatorId")
                         .OnDelete(DeleteBehavior.Restrict);
 
                     b.Navigation("BusOperator");
@@ -498,15 +435,19 @@ namespace FastxWebApi.Migrations
 
             modelBuilder.Entity("FastxWebApi.Models.Seat", b =>
                 {
-                    b.HasOne("FastxWebApi.Models.Bus", null)
+                    b.HasOne("FastxWebApi.Models.Bus", "Bus")
                         .WithMany("Seats")
-                        .HasForeignKey("BusId");
+                        .HasForeignKey("BusId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
 
                     b.HasOne("FastxWebApi.Models.BusRoute", "Route")
                         .WithMany("Seats")
                         .HasForeignKey("RouteId")
                         .OnDelete(DeleteBehavior.Restrict)
                         .IsRequired();
+
+                    b.Navigation("Bus");
 
                     b.Navigation("Route");
                 });

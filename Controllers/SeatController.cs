@@ -41,7 +41,7 @@ namespace FastxWebApi.Controllers
         }
 
         [HttpGet("by-route/{routeId}")]
-        [Authorize(Roles = "Admin")]
+        [Authorize(Roles = "Admin,User,Bus Operator")]
         // Update this method to handle pagination
         public async Task<ActionResult<PaginatedResponeDto<SeatDTO>>> GetSeatsByRoute(
             int routeId,

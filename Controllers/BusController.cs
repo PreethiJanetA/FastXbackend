@@ -85,6 +85,8 @@ namespace FastxWebApi.Controllers
 
         [HttpGet("GetAllBuses")]
         [Authorize(Roles = "Admin,Bus Operator,User")]
+        [HttpOptions]
+        [AllowAnonymous] 
         public async Task<ActionResult<PaginatedResponeDto<BusDTO>>> GetAllBuses([FromQuery] PaginationRequestDto paginationRequest)
         {
             try

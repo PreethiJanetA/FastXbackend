@@ -14,7 +14,7 @@ using System.Reflection;
 [assembly: System.Reflection.AssemblyCompanyAttribute("FastxWebApi")]
 [assembly: System.Reflection.AssemblyConfigurationAttribute("Debug")]
 [assembly: System.Reflection.AssemblyFileVersionAttribute("1.0.0.0")]
-[assembly: System.Reflection.AssemblyInformationalVersionAttribute("1.0.0")]
+[assembly: System.Reflection.AssemblyInformationalVersionAttribute("1.0.0+8e595a3a0797e72c49066ce4b1c95ba11fb315bd")]
 [assembly: System.Reflection.AssemblyProductAttribute("FastxWebApi")]
 [assembly: System.Reflection.AssemblyTitleAttribute("FastxWebApi")]
 [assembly: System.Reflection.AssemblyVersionAttribute("1.0.0.0")]
